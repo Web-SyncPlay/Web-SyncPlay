@@ -1,7 +1,7 @@
-﻿{
+{
   "name": "web-syncplay-mediasoup-stage",
   "private": true,
   "dependencies": {
-    "mediasoup": "3.32.2"
+    "mediasoup": "3.33.0"
   }
 }
