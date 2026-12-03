@@ -46,7 +46,7 @@
     "dashjs": "4.7.4",
     "hls.js": "1.7.4",
     "lucide-react": "^1.86.0",
-    "mediasoup": "^3.32.2",
+    "mediasoup": "^3.33.0",
     "mediasoup-client": "^3.26.0",
     "next": "^16.5.0",
     "qrcode.react": "^4.2.0",

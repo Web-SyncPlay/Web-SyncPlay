@@ -34,7 +34,7 @@ FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c
 WORKDIR /opt/mediasoup
 
 # Keep in sync with package.json / bun.lock and docker/mediasoup/* .
-ARG MEDIASOUP_VERSION=3.32.2
+ARG MEDIASOUP_VERSION=3.33.0
 
 # mediasoup picks prebuilts from the *host* kernel via os.release(). Azure
 # runners on Linux 7.x download ubuntu-26.04 "kernel7" workers, which fail the
