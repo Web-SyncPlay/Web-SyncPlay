@@ -18,6 +18,10 @@ permissions:
 
 env:
   REGISTRY_IMAGE: websyncplay/websyncplay
+  # Next 16.5 getPkgManager() does not recognize Bun; on runners with Yarn on
+  # PATH it shells out to `yarn config get registry` for SWC downloads and fails
+  # on packageManager: bun@…. Prefer the env registry shortcut instead.
+  npm_config_registry: https://registry.npmjs.org/
 
 jobs:
   quality:

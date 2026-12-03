@@ -61,7 +61,7 @@ CI enforces all three in the **Quality** job. Before finishing agent work or ope
 
 Prefer fixing failures from `bun check`. Treat `bun lint` and `bun fmt --check` as equal CI blockers — do not skip format after check/lint pass.
 
-**Bun version:** `packageManager` / Docker use **Bun 1.4.4**. CI Quality installs the floating **`canary`** channel (`oven-sh/setup-bun`) because stable 1.4.4 does not expose `bun lint` in release builds. Locally: `bun upgrade --canary` until the next stable ships lint. `bun check` / `bun fmt` work on stable 1.4.4.
+**Bun version:** `packageManager` / Docker use **Bun 1.4.5**. CI Quality installs the floating **`canary`** channel (`oven-sh/setup-bun`) because stable releases do not yet expose `bun lint` in release builds. Locally: `bun upgrade --canary` until the next stable ships lint. `bun check` / `bun fmt` work on stable 1.4.5.
 
 Do not add a `"lint": "bun lint"` script — it recurses; invoke `bun lint` directly (as CI does).
 

@@ -2,13 +2,15 @@
 
 # Build with Bun; run with Node so mediasoup's native worker can spawn reliably.
 # Pin base images by digest for supply-chain integrity (OpenSSF Scorecard).
-FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS builder
+FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS builder
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+# See CI npm_config_registry note: Next SWC download path ignores Bun.
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    npm_config_registry=https://registry.npmjs.org/
 
 # Footer metadata must be present at `next build` so static routes
 # (`/`, legal pages) prerender the correct SHA / yt-dlp links.
-ARG YTDLP_VERSION=2026.10.26
+ARG YTDLP_VERSION=2026.11.23
 ARG APP_VERSION=
 ARG APP_GIT_SHA=
 ENV YTDLP_VERSION=$YTDLP_VERSION \
@@ -28,11 +30,11 @@ RUN SKIP_ENV_VALIDATION=true bun run build \
 
 # Install mediasoup on glibc Node. Prefer official prebuilt workers (no compilers).
 # Use a committed lockfile so npm ci pins by integrity hash (OpenSSF Scorecard).
-FROM node:26-bookworm-slim@sha256:86f07bc9c5dce4578cf37e5a418b7bfc7f817cda25cde66e2b66e95ed86c4567 AS mediasoup
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS mediasoup
 WORKDIR /opt/mediasoup
 
 # Keep in sync with package.json / bun.lock and docker/mediasoup/* .
-ARG MEDIASOUP_VERSION=3.32.0
+ARG MEDIASOUP_VERSION=3.32.2
 
 # mediasoup picks prebuilts from the *host* kernel via os.release(). Azure
 # runners on Linux 7.x download ubuntu-26.04 "kernel7" workers, which fail the
@@ -90,11 +92,11 @@ RUN apt-get update \
     && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/*
 
-FROM node:26-bookworm-slim@sha256:86f07bc9c5dce4578cf37e5a418b7bfc7f817cda25cde66e2b66e95ed86c4567 AS runner
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS runner
 WORKDIR /app
 
 ARG TARGETARCH
-ARG YTDLP_VERSION=2026.10.26
+ARG YTDLP_VERSION=2026.11.23
 # Footer / build metadata (CI passes APP_VERSION + APP_GIT_SHA).
 ARG APP_VERSION=
 ARG APP_GIT_SHA=
