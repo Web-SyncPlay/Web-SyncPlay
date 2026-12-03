@@ -4,7 +4,9 @@
 # Pin base images by digest for supply-chain integrity (OpenSSF Scorecard).
 FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS builder
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+# See CI npm_config_registry note: Next SWC download path ignores Bun.
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    npm_config_registry=https://registry.npmjs.org/
 
 # Footer metadata must be present at `next build` so static routes
 # (`/`, legal pages) prerender the correct SHA / yt-dlp links.

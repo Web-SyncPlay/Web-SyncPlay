@@ -78,5 +78,12 @@
   },
   "trustedDependencies": [
     "mediasoup"
-  ]
+  ],
+  "optionalDependencies": {
+    "@next/swc-linux-arm64-gnu": "16.5.0",
+    "@next/swc-linux-arm64-musl": "16.5.0",
+    "@next/swc-linux-x64-gnu": "16.5.0",
+    "@next/swc-linux-x64-musl": "16.5.0",
+    "@next/swc-win32-x64-msvc": "16.5.0"
+  }
 }
