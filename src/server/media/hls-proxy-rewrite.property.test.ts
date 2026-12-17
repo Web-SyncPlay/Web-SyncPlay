@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 import {
   collectM3u8ReferencedUrls,
@@ -22,8 +22,8 @@ const absoluteHttpUrl = fc
   )
   .map(([scheme, host, path]) => `${scheme}://${host}${path}`)
 
-test("collectM3u8ReferencedUrls never throws and only yields http(s) absolutes", () => {
-  fc.assert(
+test("collectM3u8ReferencedUrls never throws and only yields http(s) absolutes", async () => {
+  await fc.assert(
     fc.property(fc.string({ maxLength: 400 }), (body) => {
       const urls = collectM3u8ReferencedUrls(body, baseUrl)
       for (const url of urls) {
@@ -35,8 +35,8 @@ test("collectM3u8ReferencedUrls never throws and only yields http(s) absolutes",
   )
 })
 
-test("segment lines and URI= attributes are collected as absolute URLs", () => {
-  fc.assert(
+test("segment lines and URI= attributes are collected as absolute URLs", async () => {
+  await fc.assert(
     fc.property(absoluteHttpUrl, relativeSegment, (abs, rel) => {
       const body = [
         "#EXTM3U",
@@ -54,8 +54,8 @@ test("segment lines and URI= attributes are collected as absolute URLs", () => {
   )
 })
 
-test("empty proxy map is a line-ending-normalized identity rewrite", () => {
-  fc.assert(
+test("empty proxy map is a line-ending-normalized identity rewrite", async () => {
+  await fc.assert(
     fc.property(fc.string({ maxLength: 300 }), (body) => {
       const normalized = body.split(/\r?\n/).join("\n")
       const rewritten = rewriteM3u8BodyWithProxyMap(body, baseUrl, new Map())
@@ -65,8 +65,8 @@ test("empty proxy map is a line-ending-normalized identity rewrite", () => {
   )
 })
 
-test("mapped absolute URLs are substituted in URI attrs and segment lines", () => {
-  fc.assert(
+test("mapped absolute URLs are substituted in URI attrs and segment lines", async () => {
+  await fc.assert(
     fc.property(absoluteHttpUrl, (abs) => {
       const proxy = `/api/media/proxy/token-${abs.length}`
       const body = [
@@ -89,8 +89,8 @@ test("mapped absolute URLs are substituted in URI attrs and segment lines", () =
   )
 })
 
-test("shouldAttemptPlaylistRewrite detects content-type or #EXTM3U", () => {
-  fc.assert(
+test("shouldAttemptPlaylistRewrite detects content-type or #EXTM3U", async () => {
+  await fc.assert(
     fc.property(
       fc.string({ maxLength: 80 }),
       fc.string({ maxLength: 120 }),

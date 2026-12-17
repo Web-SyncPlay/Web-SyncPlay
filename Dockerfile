@@ -10,7 +10,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
 
 # Footer metadata must be present at `next build` so static routes
 # (`/`, legal pages) prerender the correct SHA / yt-dlp links.
-ARG YTDLP_VERSION=2026.11.23
+ARG YTDLP_VERSION=2026.12.12
 ARG APP_VERSION=
 ARG APP_GIT_SHA=
 ENV YTDLP_VERSION=$YTDLP_VERSION \
@@ -30,11 +30,11 @@ RUN SKIP_ENV_VALIDATION=true bun run build \
 
 # Install mediasoup on glibc Node. Prefer official prebuilt workers (no compilers).
 # Use a committed lockfile so npm ci pins by integrity hash (OpenSSF Scorecard).
-FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS mediasoup
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS mediasoup
 WORKDIR /opt/mediasoup
 
 # Keep in sync with package.json / bun.lock and docker/mediasoup/* .
-ARG MEDIASOUP_VERSION=3.33.0
+ARG MEDIASOUP_VERSION=3.34.1
 
 # mediasoup picks prebuilts from the *host* kernel via os.release(). Azure
 # runners on Linux 7.x download ubuntu-26.04 "kernel7" workers, which fail the
@@ -92,11 +92,11 @@ RUN apt-get update \
     && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/*
 
-FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS runner
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS runner
 WORKDIR /app
 
 ARG TARGETARCH
-ARG YTDLP_VERSION=2026.11.23
+ARG YTDLP_VERSION=2026.12.12
 # Footer / build metadata (CI passes APP_VERSION + APP_GIT_SHA).
 ARG APP_VERSION=
 ARG APP_GIT_SHA=

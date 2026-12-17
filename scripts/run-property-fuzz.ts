@@ -19,7 +19,7 @@ const RUNS = argValue("--runs", 5_000)
 const ROUNDS = argValue("--rounds", 8)
 const BASE = "https://cdn.example.com/live/master.m3u8"
 
-const fc = (await import("fast-check")).default
+const fc = await import("fast-check")
 const { assertPublicHttpUrl } =
   await import("../src/server/security/url-safety.ts")
 const {
@@ -101,13 +101,13 @@ const absoluteHttpUrl = fc
 
 type CheckResult = { name: string; ok: boolean; error?: string }
 
-function check(
+async function check(
   name: string,
   property: Parameters<typeof fc.assert>[0],
   params: Parameters<typeof fc.assert>[1],
-): CheckResult {
+): Promise<CheckResult> {
   try {
-    fc.assert(property, params)
+    await fc.assert(property, params)
     return { name, ok: true }
   } catch (error) {
     return {
@@ -118,12 +118,12 @@ function check(
   }
 }
 
-function runSuite(seed: number) {
+async function runSuite(seed: number) {
   const params = { numRuns: RUNS, seed }
   const results: CheckResult[] = []
 
   results.push(
-    check(
+    await check(
       "url: never throws",
       fc.property(fc.string({ maxLength: 200 }), (raw) => {
         const result = assertPublicHttpUrl(raw)
@@ -137,7 +137,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "url: private IPv4 rejected",
       fc.property(
         privateIpv4,
@@ -154,7 +154,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "url: blocked hosts rejected",
       fc.property(
         fc.constantFrom(
@@ -178,7 +178,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "url: ipv4-mapped ipv6 private rejected",
       fc.property(
         privateIpv4,
@@ -199,7 +199,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "url: non-http schemes rejected",
       fc.property(
         fc.constantFrom("ftp", "ws", "wss"),
@@ -222,7 +222,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "url: public https accepted",
       fc.property(
         fc.oneof(
@@ -240,7 +240,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "hls: collect http(s) only",
       fc.property(fc.string({ maxLength: 400 }), (body) => {
         for (const url of collectM3u8ReferencedUrls(body, BASE)) {
@@ -253,7 +253,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "hls: collect known refs",
       fc.property(absoluteHttpUrl, relativeSegment, (abs, rel) => {
         const body = [
@@ -274,7 +274,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "hls: empty map identity",
       fc.property(fc.string({ maxLength: 300 }), (body) => {
         const normalized = body.split(/\r?\n/).join("\n")
@@ -288,7 +288,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "hls: mapped urls rewritten",
       fc.property(absoluteHttpUrl, (abs) => {
         const proxy = `/api/media/proxy/token-${abs.length}`
@@ -317,7 +317,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "hls: playlist detection",
       fc.property(
         fc.string({ maxLength: 80 }),
@@ -344,7 +344,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "xss: sanitized usernames have no markup/controls",
       fc.property(fc.string({ maxLength: 80 }), (raw) => {
         const next = sanitizeUsername(raw)
@@ -359,7 +359,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "xss: titles never keep markup delimiters",
       fc.property(fc.string({ maxLength: 300 }), (raw) => {
         const next = sanitizeMediaTitle(raw)
@@ -371,7 +371,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "xss: classic packages rejected at schema boundary",
       fc.property(
         fc.constantFrom(
@@ -410,7 +410,7 @@ function runSuite(seed: number) {
   )
 
   results.push(
-    check(
+    await check(
       "xss: media url schemes http(s) only",
       fc.property(
         fc.constantFrom("javascript", "data", "blob", "file", "vbscript"),
@@ -440,7 +440,7 @@ console.log(
 for (let round = 1; round <= ROUNDS; round++) {
   const seed = (Date.now() ^ (round * 2654435761)) >>> 0
   process.stdout.write(`round ${round}/${ROUNDS} seed=${seed} … `)
-  const results = runSuite(seed)
+  const results = await runSuite(seed)
   totalChecks += results.length
   const failed = results.filter((r) => !r.ok)
   if (failed.length === 0) {

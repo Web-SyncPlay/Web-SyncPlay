@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 import {
   participantUpdateSchema,
@@ -27,8 +27,8 @@ const xssPackages = [
   "<iframe src=javascript:alert(1)>",
 ]
 
-test("username sanitizer never returns markup delimiters or controls", () => {
-  fc.assert(
+test("username sanitizer never returns markup delimiters or controls", async () => {
+  await fc.assert(
     fc.property(fc.string({ maxLength: 80 }), (raw) => {
       const next = sanitizeUsername(raw)
       if (next === null) return
@@ -41,8 +41,8 @@ test("username sanitizer never returns markup delimiters or controls", () => {
   )
 })
 
-test("media titles never retain markup delimiters", () => {
-  fc.assert(
+test("media titles never retain markup delimiters", async () => {
+  await fc.assert(
     fc.property(fc.string({ maxLength: 300 }), (raw) => {
       const next = sanitizeMediaTitle(raw)
       if (next === null) return
@@ -89,8 +89,8 @@ test("playlist rename rejects markup-only / javascript packages", () => {
   expect(renamed.success && renamed.data.name).toBe("Normal Title Live")
 })
 
-test("error messages reject HTML packaging", () => {
-  fc.assert(
+test("error messages reject HTML packaging", async () => {
+  await fc.assert(
     fc.property(fc.constantFrom(...xssPackages), (payload) => {
       expect(sanitizeErrorMessage(payload)).toBeNull()
       expect(
@@ -101,8 +101,8 @@ test("error messages reject HTML packaging", () => {
   )
 })
 
-test("non-http(s) schemes never count as media URLs", () => {
-  fc.assert(
+test("non-http(s) schemes never count as media URLs", async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom("javascript", "data", "blob", "file", "vbscript"),
       fc.string({ maxLength: 40 }),

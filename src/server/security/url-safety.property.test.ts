@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 
-import fc from "fast-check"
+import * as fc from "fast-check"
 
 import { assertPublicHttpUrl, assertPublicHttpUrlResolved } from "./url-safety"
 
@@ -84,8 +84,8 @@ const publicHostname = fc
       host !== "metadata.google.internal",
   )
 
-test("assertPublicHttpUrl never throws on arbitrary strings", () => {
-  fc.assert(
+test("assertPublicHttpUrl never throws on arbitrary strings", async () => {
+  await fc.assert(
     fc.property(fc.string({ maxLength: 200 }), (raw) => {
       const result = assertPublicHttpUrl(raw)
       expect(typeof result.ok).toBe("boolean")
@@ -97,8 +97,8 @@ test("assertPublicHttpUrl never throws on arbitrary strings", () => {
   )
 })
 
-test("private IPv4 literals are always rejected", () => {
-  fc.assert(
+test("private IPv4 literals are always rejected", async () => {
+  await fc.assert(
     fc.property(
       privateIpv4,
       fc.constantFrom("http", "https"),
@@ -112,8 +112,8 @@ test("private IPv4 literals are always rejected", () => {
   )
 })
 
-test("blocked hostnames are always rejected", () => {
-  fc.assert(
+test("blocked hostnames are always rejected", async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom(
         "localhost",
@@ -134,8 +134,8 @@ test("blocked hostnames are always rejected", () => {
   )
 })
 
-test("IPv4-mapped IPv6 forms of private IPv4 are rejected", () => {
-  fc.assert(
+test("IPv4-mapped IPv6 forms of private IPv4 are rejected", async () => {
+  await fc.assert(
     fc.property(privateIpv4, fc.constantFrom("http", "https"), (ip, scheme) => {
       const forms = [
         `${scheme}://[::ffff:${ip}]/`,
@@ -149,8 +149,8 @@ test("IPv4-mapped IPv6 forms of private IPv4 are rejected", () => {
   )
 })
 
-test("non-http(s) schemes are rejected when the URL parses", () => {
-  fc.assert(
+test("non-http(s) schemes are rejected when the URL parses", async () => {
+  await fc.assert(
     fc.property(
       fc.constantFrom("ftp", "ws", "wss"),
       publicHostname,
@@ -169,8 +169,8 @@ test("non-http(s) schemes are rejected when the URL parses", () => {
   )
 })
 
-test("public https hosts and public IPv4 are accepted", () => {
-  fc.assert(
+test("public https hosts and public IPv4 are accepted", async () => {
+  await fc.assert(
     fc.property(
       fc.oneof(
         publicHostname.map((h) => `https://${h}/media.mp4`),
@@ -186,7 +186,7 @@ test("public https hosts and public IPv4 are accepted", () => {
 
 test("resolved check rejects when DNS returns any private IPv4", async () => {
   await fc.assert(
-    fc.asyncProperty(
+    fc.property(
       publicHostname,
       privateIpv4,
       publicIpv4,
@@ -208,7 +208,7 @@ test("resolved check rejects when DNS returns any private IPv4", async () => {
 
 test("resolved check accepts when DNS returns only public IPv4", async () => {
   await fc.assert(
-    fc.asyncProperty(
+    fc.property(
       publicHostname,
       fc.array(publicIpv4, { minLength: 1, maxLength: 3 }),
       async (host, addresses) => {
@@ -225,7 +225,7 @@ test("resolved check accepts when DNS returns only public IPv4", async () => {
 
 test("resolved check never throws on arbitrary strings with failing DNS", async () => {
   await fc.assert(
-    fc.asyncProperty(fc.string({ maxLength: 200 }), async (raw) => {
+    fc.property(fc.string({ maxLength: 200 }), async (raw) => {
       const result = await assertPublicHttpUrlResolved(raw, {
         lookup: async () => {
           throw new Error("ENOTFOUND")

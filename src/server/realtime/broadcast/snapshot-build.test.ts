@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test"
+import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test"
 
 import type { RoomState } from "@/contracts/types"
 import type { RoomStateStorePort } from "@/server/ports"
@@ -10,10 +10,19 @@ import {
 
 beforeEach(() => {
   resetSnapshotCacheForTests()
+  // Unit tests must not wait on a live Valkey connect — peekPresenceRevision
+  // runs before the snapshot TTL check, so a ~1s ECONNREFUSED blows the 250ms
+  // cache window and falsely reports a miss.
+  mock.module("@/server/redis/client", () => ({
+    getCommandClient: async () => ({
+      get: async () => null,
+    }),
+  }))
 })
 
 afterEach(() => {
   resetSnapshotCacheForTests()
+  mock.restore()
 })
 
 function minimalState(overrides?: Partial<RoomState>): RoomState {

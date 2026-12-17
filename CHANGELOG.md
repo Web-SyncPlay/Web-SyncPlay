@@ -5,6 +5,31 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [3.0.5] - 2026-12-17
+
+Patch release after `3.0.4`: dependency / tooling sanitary pass and test hardening.
+
+### Changed
+
+- **Deps / tooling:** Bump Next `16.5.3`, mediasoup `3.34.1` / mediasoup-client
+  `3.27.1`, Playwright `1.66`, hls.js `1.7.5`, and related patch/minor deps;
+  migrate property tests to **fast-check 5**; pin Docker yt-dlp `2026.12.12`
+  and refresh `node:26-bookworm-slim` digest; CodeQL actions → `v4.39.7`.
+  Held: Vidstack / dash.js 4 (see README player-stack note). Bun stays
+  `1.4.5` + CI canary until stable ships `bun lint`.
+
+### Fixed
+
+- **Tests:** Mock Redis in snapshot cache unit tests so a missing local Valkey
+  cannot exceed the 250ms TTL window and false-fail the cache-hit case.
+
+### Ops
+
+Floating `:3` / `:3.0` track the latest 3.x image from CI; pin `:3.0.5` (or a
+digest) for reproducibility.
+
 ## [3.0.4] - 2026-10-29
 
 Patch release after `3.0.3`: site footer build metadata, Docker mediasoup/yt-dlp
@@ -229,6 +254,7 @@ Greenfield redeploy from v2: **[docs/MIGRATION-v3.md](./docs/MIGRATION-v3.md)**.
 
 Prior stable line. See git tag `v2.0.1` and the README at that revision.
 
+[3.0.5]: https://github.com/Web-SyncPlay/Web-SyncPlay/compare/v3.0.4...v3.0.5
 [3.0.4]: https://github.com/Web-SyncPlay/Web-SyncPlay/compare/v3.0.3...v3.0.4
 [3.0.3]: https://github.com/Web-SyncPlay/Web-SyncPlay/compare/v3.0.2...v3.0.3
 [3.0.2]: https://github.com/Web-SyncPlay/Web-SyncPlay/compare/v3.0.1...v3.0.2
